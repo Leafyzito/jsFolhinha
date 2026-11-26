@@ -2,6 +2,9 @@ const { Api } = require("@statsfm/statsfm.js");
 const statsfm = new Api();
 
 const path = require("path");
+
+const lastfmUnavailableReply = "A API do Last.fm ficou paga o7";
+
 async function getLastfmTop5(lastfmUser, periodFlag) {
   let periodParam = null;
   if (periodFlag && periodFlag.startsWith("-")) {
@@ -20,9 +23,12 @@ async function getLastfmTop5(lastfmUser, periodFlag) {
   }
   const api_url = `https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user=${lastfmUser}&limit=5&api_key=${process.env.LASTFM_API_KEY}${periodParam ? periodParam : ""}&format=json`;
 
-  const data = await fb.got(api_url, { retry: { limit: 3 } });
+  const data = await fb.got(api_url, {
+    retry: { limit: 3 },
+    returnErrorBody: true,
+  });
   if (!data) {
-    return null;
+    return "unavailable";
   }
 
   if (data.error) {
@@ -32,6 +38,11 @@ async function getLastfmTop5(lastfmUser, periodFlag) {
     if (data.error === 17) {
       return "private";
     }
+  }
+
+  // lastfm api needs pro since dec 2026, any other error means it's gone
+  if (data.error || !data.topartists?.artist) {
+    return "unavailable";
   }
 
   if (data.topartists.artist.length === 0) {
@@ -126,6 +137,12 @@ const topArtistsCommand = async (message) => {
   } else {
     top5Artists = await getLastfmTop5(fmUser, periodFlag);
   }
+  if (top5Artists === "unavailable") {
+    return {
+      reply: lastfmUnavailableReply,
+    };
+  }
+
   if (top5Artists === null) {
     return {
       reply: `O usuário ${artistTarget} não está registrado no ${

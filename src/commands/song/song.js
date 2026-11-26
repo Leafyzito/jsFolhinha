@@ -2,6 +2,9 @@ const { Api } = require("@statsfm/statsfm.js");
 const statsfm = new Api();
 
 const path = require("path");
+
+const lastfmUnavailableReply = "A API do Last.fm ficou paga o7";
+
 async function getLastfmRecentStream(lastfmUser) {
   const api_url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${lastfmUser}&limit=1&api_key=${process.env.LASTFM_API_KEY}&format=json`;
 
@@ -10,7 +13,7 @@ async function getLastfmRecentStream(lastfmUser) {
     returnErrorBody: true,
   });
   if (!data) {
-    return null;
+    return "unavailable";
   }
 
   if (data.error) {
@@ -20,6 +23,11 @@ async function getLastfmRecentStream(lastfmUser) {
     if (data.error === 17) {
       return "private";
     }
+  }
+
+  // lastfm api needs pro since dec 2026, any other error means it's gone
+  if (data.error || !data.recenttracks?.track) {
+    return "unavailable";
   }
 
   if (data.recenttracks.track.length === 0) {
@@ -125,6 +133,11 @@ const songCommand = async (message) => {
 
     // check if lastfm user exists
     const lastfmUserExists = await getLastfmRecentStream(userToSet);
+    if (lastfmUserExists === "unavailable") {
+      return {
+        reply: lastfmUnavailableReply,
+      };
+    }
     if (lastfmUserExists === null) {
       return {
         reply: `O usuário ${userToSet} não existe no Last.fm. Se estiver com dúvidas sobre o comando, acesse https://folhinhabot.com/comandos/song 😁`,
@@ -236,6 +249,12 @@ const songCommand = async (message) => {
   } else {
     songInfo = await getLastfmRecentStream(fmUser);
   }
+  if (songInfo === "unavailable") {
+    return {
+      reply: lastfmUnavailableReply,
+    };
+  }
+
   if (songInfo === null) {
     return {
       reply: `O usuário ${songTarget} não está registrado no ${
