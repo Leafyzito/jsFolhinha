@@ -6,7 +6,9 @@ async function wrappedTeaser(userId) {
   const stats = await getWrappedDoc(userId);
   if (!stats) return "";
   const parts = [
-    `${stats.commands.total.toLocaleString("fr-FR")} comandos (top ${stats.commands.topPercent}%)`,
+    `${stats.commands.total.toLocaleString("fr-FR")} ${
+      stats.commands.total === 1 ? "comando" : "comandos"
+    } (top ${stats.commands.topPercent}%)`,
   ];
   if (stats.archetype) {
     parts.push(`${stats.archetype.label} ${stats.archetype.emoji}`);
