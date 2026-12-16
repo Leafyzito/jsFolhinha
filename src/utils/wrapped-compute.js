@@ -167,14 +167,21 @@ async function snapshotFromDb(mongo, year) {
   return new Map(docs.map((d) => [d._id, d]));
 }
 
-function longestStreak(days) {
+// days where nobody used the bot (it was offline) don't break the streak, but don't count either
+// same for the days right before and after, since it was only up for part of them
+function longestStreak(days, globalDays) {
+  const DAY_MS = 86_400_000;
+  const unused = (time) => !globalDays.has(new Date(time).toISOString().slice(0, 10));
+  const isOffline = (time) => [time - DAY_MS, time, time + DAY_MS].some(unused);
   let best = { days: 0, start: null, end: null };
   let start = null;
   let prev = null;
   let length = 0;
   for (const day of days) {
     const time = Date.parse(`${day}T00:00:00Z`);
-    if (prev !== null && time - prev === 86_400_000) {
+    let next = prev === null ? null : prev + DAY_MS;
+    while (next !== null && next < time && isOffline(next)) next += DAY_MS;
+    if (next === time) {
       length++;
     } else {
       start = day;
@@ -298,9 +305,10 @@ async function computeWrapped(mongo, year, { snapshot } = {}) {
       },
       { $project: { _id: 0, userId: 1, user: 1, command: 1, content: 1, response: 1 } },
     ]),
-    // only the cd that actually claimed, not the "already claimed today" ones
+    // only the claims that worked, not the "already claimed today" ones
+    // !cookie diario claims too
     aggregate([
-      { $match: { command: "cd", response: { $regex: /^Você resgatou/ } } },
+      { $match: { command: { $in: ["cd", "cookie"] }, response: { $regex: /^Você resgatou/ } } },
       { $group: { _id: "$userId", n: { $sum: 1 } } },
     ]),
     commandlog
@@ -548,7 +556,7 @@ async function computeWrapped(mongo, year, { snapshot } = {}) {
       },
       activity: {
         activeDays: days.length,
-        longestStreak: longestStreak(days),
+        longestStreak: longestStreak(days, globalDays),
         busiestDay,
         busiestMonth: months.indexOf(Math.max(...months)) + 1,
         months,
