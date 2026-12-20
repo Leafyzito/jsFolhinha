@@ -1,0 +1,56 @@
+# production, deployed with Dokploy
+# no bind mounts, docker socket or published ports, the server is shared
+services:
+  leafy-folhinha-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      - TZ=Europe/Lisbon
+      - COBALT_URL=http://leafy-folhinha-cobalt:9000/
+      - CLIPPER_URL=http://leafy-folhinha-clipper:8989
+    volumes:
+      - clips:/app/apps/twitchClipper/clips
+      - previews:/app/apps/twitchClipper/previews
+    depends_on:
+      - leafy-folhinha-clipper
+      - leafy-folhinha-cobalt
+    networks:
+      - default
+      - dokploy-network
+    mem_limit: 1g
+    restart: unless-stopped
+
+  leafy-folhinha-clipper:
+    build:
+      context: ./apps/twitchClipper
+      dockerfile: Dockerfile
+    environment:
+      - TZ=Europe/Lisbon
+    volumes:
+      - clips:/app/clips
+      - previews:/app/previews
+    mem_limit: 512m
+    restart: unless-stopped
+
+  leafy-folhinha-cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    environment:
+      - API_URL=http://leafy-folhinha-cobalt:9000
+      - TZ=Europe/Lisbon
+    read_only: true
+    init: true
+    mem_limit: 512m
+    restart: unless-stopped
+
+volumes:
+  clips:
+    name: leafy-folhinha-clips
+  previews:
+    name: leafy-folhinha-previews
+
+networks:
+  dokploy-network:
+    external: true

@@ -1,8 +1,5 @@
 // Initialization utilities for the application
 const { ApiClient } = require("@twurple/api");
-const { exec } = require("child_process");
-const { promisify } = require("util");
-const execAsync = promisify(exec);
 
 async function initializeUtilities() {
   const Utils = require("./utils/index");
@@ -93,10 +90,11 @@ async function restartProcess(reason) {
     }
     // give time for any log to be sent
     await new Promise((resolve) => setTimeout(resolve, 2000));
-    await execAsync("docker compose -p folhinha restart");
   } catch (error) {
-    console.error("Error restarting container from init.js:", error);
+    console.error("Error logging restart from init.js:", error);
   }
+  // docker's restart policy brings the bot back up
+  process.exit(1);
 }
 
 async function getChannelsToJoin() {

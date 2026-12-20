@@ -1,22 +1,10 @@
-const { exec } = require("child_process");
-const { promisify } = require("util");
-
-const execAsync = promisify(exec);
-
 const restartCommand = async (message) => {
-  try {
-    fb.log.send(message.channelName, "Reiniciando...");
+  fb.log.send(message.channelName, "Reiniciando...");
 
-    // give time for the message to be sent
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    // Execute docker compose restart for all bot-related services
-    await execAsync("docker compose -p folhinha restart");
-  } catch (error) {
-    console.error("Error restarting container:", error);
-    return {
-      reply: `❌ Erro ao reiniciar: ${error.message}`,
-    };
-  }
+  // give time for the message to be sent
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  // docker's restart policy brings the bot back up
+  process.exit(0);
 };
 
 // Command metadata

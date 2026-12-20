@@ -3,7 +3,7 @@ const fs = require("fs");
 
 class TwitchClipperAPI {
   constructor() {
-    this.baseUrl = "http://twitchclipper:8989";
+    this.baseUrl = process.env.CLIPPER_URL || "http://twitchclipper:8989";
   }
 
   async makeClip(channelName) {
