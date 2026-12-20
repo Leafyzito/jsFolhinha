@@ -12,17 +12,12 @@ class RateLimiter {
 
   /**
    * Get client IP address from request
+   * Public traffic comes through the Cloudflare tunnel, so req.ip is the same for everyone
    * @param {Object} req - Express request object
-   * @returns {string} Client IP address
+   * @returns {string|null} Client IP address, null for internal requests (the site)
    */
   getClientIP(req) {
-    return (
-      req.ip ||
-      req.connection.remoteAddress ||
-      req.socket.remoteAddress ||
-      req.headers["x-forwarded-for"]?.split(",")[0] ||
-      "unknown"
-    );
+    return req.headers["cf-connecting-ip"] || null;
   }
 
   /**
@@ -87,6 +82,8 @@ class RateLimiter {
   createMiddleware() {
     return (req, res, next) => {
       const clientIP = this.getClientIP(req);
+      if (!clientIP) return next();
+
       const checkResult = this.checkRateLimit(clientIP);
 
       if (!checkResult.allowed) {
