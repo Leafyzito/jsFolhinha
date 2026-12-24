@@ -65,7 +65,7 @@ watchtimeCommand.cooldown = 5000;
 watchtimeCommand.cooldownType = "channel";
 watchtimeCommand.whisperable = true;
 watchtimeCommand.optoutable = true;
-watchtimeCommand.description = `Mostra quanto tempo alguém assistiu um canal, contado pela extensão do Lurkr (https://lurkr.leafyzito.dev). Só funciona com perfis públicos do Lurkr
+watchtimeCommand.description = `Mostra quanto tempo alguém assistiu um canal, contado pela extensão do Lurkr (https://lurkr.tv). Só funciona com perfis públicos do Lurkr
 
 !watchtime - Mostra quanto tempo você assistiu o canal onde o comando foi usado
 !watchtime {usuário} - Mostra quanto tempo o usuário assistiu o canal onde o comando foi usado

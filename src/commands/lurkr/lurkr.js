@@ -15,7 +15,7 @@ lurkrCommand.cooldown = 5000;
 lurkrCommand.cooldownType = "channel";
 lurkrCommand.whisperable = true;
 lurkrCommand.optoutable = true;
-lurkrCommand.description = `Mostra o resumo do perfil de alguém no Lurkr (https://lurkr.leafyzito.dev): tempo total, deste mês e deste ano, streak e canais mais assistidos. Só funciona com perfis públicos do Lurkr
+lurkrCommand.description = `Mostra o resumo do perfil de alguém no Lurkr (https://lurkr.tv): tempo total, deste mês e deste ano, streak e canais mais assistidos. Só funciona com perfis públicos do Lurkr
 
 !lurkr - Mostra o resumo do seu perfil
 !lurkr {usuário} - Mostra o resumo do perfil do usuário
