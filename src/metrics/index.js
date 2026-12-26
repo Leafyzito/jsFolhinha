@@ -450,14 +450,25 @@ async function timeDbOp(collection, op, fn) {
   }
 }
 
-// runs a recurring task and records how it went. rethrows, so a failing task behaves as before
+// tasks whose last run failed, so discord only hears about it once until they work again
+const failingTasks = new Set();
+
+// runs a recurring task and records how it went. never throws, nothing catches it and the bot would go down
 async function runTask(task, fn) {
   try {
     await fn();
   } catch (err) {
     taskRuns.inc({ task, outcome: "error" });
-    throw err;
+    console.error(`Task ${task} failed:`, err);
+    if (!failingTasks.has(task)) {
+      failingTasks.add(task);
+      fb.discord
+        .logError(`Task ${task} failed: ${err?.message ?? err}`)
+        .catch(() => {});
+    }
+    return;
   }
+  failingTasks.delete(task);
   taskRuns.inc({ task, outcome: "ok" });
   taskLastSuccess.set({ task }, Date.now() / 1000);
 }

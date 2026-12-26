@@ -410,7 +410,8 @@ class Utils {
     }
 
     await fb.db.insertTemplate("config", { channelId });
-    await fb.api.rustlog.addChannel(channelId);
+    // Already reported by addChannel, the bot works in the channel without its logs
+    await fb.api.rustlog.addChannel(channelId).catch(() => {});
   }
 
   // Centralized message waiting system

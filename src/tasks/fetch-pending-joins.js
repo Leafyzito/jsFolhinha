@@ -65,7 +65,11 @@ async function fetchPendingJoins() {
         );
       }
 
-      fb.utils.createNewChannelConfig(channelId);
+      fb.utils.createNewChannelConfig(channelId).catch((err) => {
+        fb.discord.logError(
+          `Error creating config for ${channelName}: ${err.message}`
+        );
+      });
 
       const joinResult = fb.twitch.join([channelName]);
       if (!joinResult) {

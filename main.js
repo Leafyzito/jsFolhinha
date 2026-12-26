@@ -108,6 +108,14 @@ async function initializeApp() {
     fb.markReady = true;
     console.info("* fb object is now ready");
 
+    // From here on a forgotten catch gets reported instead of taking the bot down
+    process.on("unhandledRejection", (reason) => {
+      console.error("Unhandled rejection:", reason);
+      fb.discord
+        .logError(`Unhandled rejection: ${reason?.stack ?? reason}`)
+        .catch(() => {});
+    });
+
     // Start api server
     const apiServer = require("./src/utils/api-server");
     fb.apiServer = new apiServer();

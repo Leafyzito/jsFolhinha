@@ -241,7 +241,7 @@ class DiscordClient {
       .setTitle(`Error Alert`)
       .addFields({
         name: "Error:",
-        value: content,
+        value: this.sanitizeEmbedValue(content, "No error message"),
         inline: false,
       })
       .setColor("#FF0000") // red
